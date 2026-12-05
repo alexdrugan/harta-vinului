@@ -152,7 +152,10 @@ body[data-theme=vintage] .quote{background:#5a3d22}
 @container pan (max-width:420px){.homebtn span{display:none}.homebtn{padding:0 11px}}
 .zoombtns{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:4}
 .zoombtns button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:19px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
-.svi{cursor:help;outline:none}
+.svi{cursor:help;outline:none;display:inline-block;font-size:20px;line-height:1.1;margin-right:7px;vertical-align:middle;transition:transform .12s}
+.svi:last-child{margin-right:0}
+.svi:hover,.svi:focus-visible{transform:scale(1.18)}
+@media (max-width:760px){.svi{font-size:16px;margin-right:4px}}
 #stip{position:fixed;pointer-events:none;background:#1f1a1c;color:#fff;padding:5px 9px;border-radius:6px;font-size:12px;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:9999;transform:translate(-50%,calc(-100% - 8px))}
 #stip.on{opacity:1}
 .tip{position:absolute;pointer-events:none;background:#1f1a1c;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-135%);transition:opacity .1s;z-index:6}
@@ -274,7 +277,7 @@ body:has(#sheet[data-s=full]) .seenp{display:none}
 .rkt .st{font-weight:700;font-variant-numeric:tabular-nums}
 .rkt .mut{color:var(--muted)}
 .rkt .bw{max-width:220px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
-.rkt .sv{letter-spacing:2px}
+.rkt .sv{letter-spacing:0}
 .rkt th.ck,.rkt td.ck,.rkt th.rn,.rkt td.rn{position:sticky;z-index:1;background:var(--paper)}
 .rkt th.ck,.rkt td.ck{left:0}.rkt th.rn,.rkt td.rn{left:30px}
 .rkt th.ck,.rkt th.rn{z-index:3;background:var(--card)}
@@ -1292,7 +1295,7 @@ const TYO=[1,2,4,3,7];const tyN=k=>document.documentElement.lang==="en"?{1:"Red"
 function portC(w){const c={};(w.wn||[]).forEach(x=>c[x[1]]=(c[x[1]]||0)+1);return c}
 function portBar(w,W=90){const c=portC(w),tot=(w.wn||[]).length;if(!tot)return `<span class="mut">—</span>`;let x=0;const s=TYO.filter(k=>c[k]&&WT[k]).map(k=>{const wd=c[k]/tot*W,r=`<rect x="${x.toFixed(1)}" width="${Math.max(wd-2,1.5).toFixed(1)}" height="9" rx="2" fill="${WT[k][1]}"><title>${tyN(k)}: ${c[k]}</title></rect>`;x+=wd;return r}).join("");return `<svg class="port notr" width="${W}" height="9" viewBox="0 0 ${W} 9" role="img" aria-label="${TYO.filter(k=>c[k]&&WT[k]).map(k=>tyN(k)+" "+c[k]).join(", ")}">${s}</svg>`}
 const bestW=w=>(w.wn||[]).slice().sort((a,b)=>b[2]-a[2]||b[3]-a[3])[0];
-const SVI={degustare:"🍷",tur:"🚶",cazare:"🛏",restaurant:"🍽",evenimente:"🎉",magazin:"🛒",piscina:"🏊",spa:"💆",calarie:"🐎",cules:"🍇",bicicleta:"🚲"};
+const SVI={degustare:"🍷",tur:"🚶",cazare:"🛏️",restaurant:"🍽️",evenimente:"🎉",magazin:"🛒",piscina:"🏊",spa:"💆",calarie:"🐎",cules:"🍇",bicicleta:"🚲"};
 const SVN={degustare:"Degustări",tur:"Tururi",cazare:"Cazare",restaurant:"Restaurant",evenimente:"Evenimente",magazin:"Magazin",piscina:"Piscină",spa:"Spa",calarie:"Călărie",cules:"Cules",bicicleta:"Bicicletă"};
 const svcIc=w=>Object.keys(w.svc||{}).map(k=>SVI[k]?`<span class="svi" data-tip="${SVN[k]}" aria-label="${SVN[k]}" role="img" tabindex="0">${SVI[k]}</span>`:"").join("");
 const regN=w=>(REGIONS[w.region]&&REGIONS[w.region].name)||"";
