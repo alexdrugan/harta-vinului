@@ -152,6 +152,9 @@ body[data-theme=vintage] .quote{background:#5a3d22}
 @container pan (max-width:420px){.homebtn span{display:none}.homebtn{padding:0 11px}}
 .zoombtns{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:4}
 .zoombtns button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:19px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+.svi{cursor:help;outline:none}
+#stip{position:fixed;pointer-events:none;background:#1f1a1c;color:#fff;padding:5px 9px;border-radius:6px;font-size:12px;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:9999;transform:translate(-50%,calc(-100% - 8px))}
+#stip.on{opacity:1}
 .tip{position:absolute;pointer-events:none;background:#1f1a1c;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-135%);transition:opacity .1s;z-index:6}
 /* side panel */
 aside{background:var(--card);overflow:hidden;display:flex;flex-direction:column;min-height:0;position:relative;z-index:10}
@@ -1291,7 +1294,7 @@ function portBar(w,W=90){const c=portC(w),tot=(w.wn||[]).length;if(!tot)return `
 const bestW=w=>(w.wn||[]).slice().sort((a,b)=>b[2]-a[2]||b[3]-a[3])[0];
 const SVI={degustare:"🍷",tur:"🚶",cazare:"🛏",restaurant:"🍽",evenimente:"🎉",magazin:"🛒",piscina:"🏊",spa:"💆",calarie:"🐎",cules:"🍇",bicicleta:"🚲"};
 const SVN={degustare:"Degustări",tur:"Tururi",cazare:"Cazare",restaurant:"Restaurant",evenimente:"Evenimente",magazin:"Magazin",piscina:"Piscină",spa:"Spa",calarie:"Călărie",cules:"Cules",bicicleta:"Bicicletă"};
-const svcIc=w=>Object.keys(w.svc||{}).map(k=>SVI[k]?`<span title="${SVN[k]}">${SVI[k]}</span>`:"").join("");
+const svcIc=w=>Object.keys(w.svc||{}).map(k=>SVI[k]?`<span class="svi" data-tip="${SVN[k]}" aria-label="${SVN[k]}" role="img" tabindex="0">${SVI[k]}</span>`:"").join("");
 const regN=w=>(REGIONS[w.region]&&REGIONS[w.region].name)||"";
 /* coloane clasament */
 var RCOLS=[["reg","Regiune",0],["viv","Nota Vivino",1],["nv","Recenzii",1],["nw","Vinuri",1],["port","Portofoliu",0],["best","Cel mai bun vin",0],["f","Înființată",1],["ha","Suprafață",1],["svc","Servicii",0]];
@@ -1809,7 +1812,7 @@ function trCore(s){if(NOTR.has(s))return s;if(Object.prototype.hasOwnProperty.ca
   return null}
 const JUDRX=/(^|, |· |\()(?:jud|Jud|JUD)\.\s?([A-ZĂÂÎȘȚŞŢ][^,·()\d]*?)(?=$|,| ·|\)| \d)/g;
 function tr(s){const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),c=m[2];if(!c||!/[A-Za-zĂÂÎȘȚăâîșțŞşŢţ]/.test(c))return s;let o=trCore(c);if(o===null){MISS.set(c,(MISS.get(c)||0)+1);o=c}o=o.replace(JUDRX,(x,a,b)=>a+b.trim()+" County");return m[1]+o+m[3]}
-const TRATTR=["title","placeholder","aria-label","data-lb"];
+const TRATTR=["title","placeholder","aria-label","data-lb","data-tip"];
 let trBusy=false;
 function trNode(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest(".notr")))return;
     if(n.__en!==undefined&&n.data===n.__en)return;n.__ro=n.data;const e=tr(n.data);n.__en=e;if(e!==n.data)n.data=e;return}
@@ -1823,6 +1826,14 @@ function setLang(l,save){LANG=l;setTimeout(()=>{try{const r=document.getElementB
   trBusy=true;if(l==="en")trNode(document.body);else unNode(document.body);trBusy=false;
   document.title=l==="en"?"Wine Map – Romania, Moldova, Bulgaria & Hungary":"Harta Vinului – România, Moldova, Bulgaria și Ungaria";
   if(save)try{localStorage.setItem("hv-lang",l)}catch(e){}}
+(()=>{const t=document.createElement("div");t.id="stip";t.setAttribute("role","tooltip");document.body.appendChild(t);let cur=null,tm=0;
+ const show=el=>{const v=el.getAttribute("data-tip");if(!v)return;cur=el;t.textContent=v;const r=el.getBoundingClientRect();let x=r.left+r.width/2;const w=t.offsetWidth/2+6;x=Math.max(w,Math.min(innerWidth-w,x));t.style.left=x+"px";t.style.top=r.top+"px";t.classList.add("on")};
+ const hide=()=>{cur=null;t.classList.remove("on")};
+ document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el){if(el!==cur)show(el)}else if(cur)hide()});
+ document.addEventListener("focusin",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el)show(el)});
+ document.addEventListener("focusout",hide);
+ document.addEventListener("scroll",()=>{if(cur&&cur.isConnected)show(cur);else hide()},true);
+ document.addEventListener("touchstart",e=>{const el=e.target.closest&&e.target.closest("[data-tip]");if(el){show(el);clearTimeout(tm);tm=setTimeout(hide,1800)}else hide()},{passive:true});})();
 trObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TRATTR});
 document.getElementById("lang").onclick=e=>{e.stopPropagation();setLang(LANG==="en"?"ro":"en",true)};
 if(LANG==="en")setTimeout(()=>setLang("en"),0);
